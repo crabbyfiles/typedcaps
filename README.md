@@ -137,7 +137,8 @@ machine-readable diagnostics. On `main` (unreleased, not in
 a `needs` declaration whose body never touches the cap directly
 or via a callee. That warning and real bodies/callers for the
 `agent_api` example stubs fix mutation-testing survivors
-reported by Zdgsd (issue #3); a harness re-run is still pending.
+reported by Zdgsd (issue #3); `scripts/mutate-typedcaps.py` re-runs the
+suite, and the post-fix run catches all 25 mutants (0 survivors).
 
 **Seatbelt pack:** `seatbelt/clippy.toml` (clippy
 disallowed-methods/types/macros for ambient `std` entry points —

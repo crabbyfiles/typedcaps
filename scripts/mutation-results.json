@@ -1,0 +1,613 @@
+{
+  "harness": "scripts/mutate-typedcaps.py",
+  "generated_utc": "2026-12-31T03:22:15Z",
+  "run": {
+    "git_sha": "9d67d49ba244d60d573e0f1a7ef16448f5cdb8cf",
+    "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+    "cargo": "cargo 1.101.0 (6b5fa4792 2026-12-16)",
+    "typedcaps_version": "0.1.6",
+    "type_layer": "cargo check --example <name>",
+    "checker_layer": "target/debug/typedcaps-check <file> --json"
+  },
+  "original_run": {
+    "source": "issue #1 harness table (Zdgsd), pre-c64075c",
+    "total": 25,
+    "caught_by_type_layer": 19,
+    "survivors": [
+      "A3",
+      "A5",
+      "A6",
+      "A8"
+    ],
+    "probes": {
+      "S13": "resolved via alias",
+      "S14": "resolved via macro"
+    }
+  },
+  "baselines": {
+    "agent_api": {
+      "type": "accepts",
+      "checker_messages": []
+    },
+    "count": {
+      "type": "accepts",
+      "checker_messages": [
+        "fn `main` uses Env (`std::env`) but does not declare `needs Env`"
+      ]
+    },
+    "strict_caps": {
+      "type": "accepts",
+      "checker_messages": [
+        "fn `main` transitively needs Clock via `report` but does not declare `needs Clock`",
+        "fn `main` uses Env (`std::env`) but does not declare `needs Env`",
+        "fn `main` uses Fs (`std::fs`) but does not declare `needs Fs`",
+        "capability mint site (provide!/Confirm::grant/Root::ambient) \u2014 mark `// typedcaps: allow-mint` if this is approval code"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "A1",
+      "example": "agent_api",
+      "cap": "Fs",
+      "mutation": "swap Fs -> Clock (agent_read_file)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0308]: mismatched types"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `agent_read_file` declares `needs Clock` but never exercises Clock (no direct use, no callee requires it) \u2014 declaration is illustrative until a real body or call site lands",
+          "fn `agent_read_file` uses Fs (`std::fs`) but does not declare `needs Fs`",
+          "fn `main` transitively needs Clock via `agent_read_file` but does not declare `needs Clock`"
+        ]
+      },
+      "verdict": "CAUGHT-BOTH",
+      "original_verdict": "CAUGHT-BOTH",
+      "changed_since_original": false
+    },
+    {
+      "id": "A2",
+      "example": "agent_api",
+      "cap": "Fs",
+      "mutation": "drop (agent_read_file)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "    Checking typedcaps v0.1.6 (/home/ubuntu/typedcaps-work/upstream)"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `agent_read_file` uses Fs (`std::fs`) but does not declare `needs Fs`"
+        ]
+      },
+      "verdict": "CAUGHT-BOTH",
+      "original_verdict": "CAUGHT-BOTH",
+      "changed_since_original": false
+    },
+    {
+      "id": "A3",
+      "example": "agent_api",
+      "cap": "Net",
+      "mutation": "swap Net -> Fs (agent_fetch)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0308]: mismatched types"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `agent_fetch` declares `needs Fs` but never exercises Fs (no direct use, no callee requires it) \u2014 declaration is illustrative until a real body or call site lands",
+          "fn `agent_fetch` uses Net (`ToSocketAddrs`) but does not declare `needs Net`"
+        ]
+      },
+      "verdict": "CAUGHT-BOTH",
+      "original_verdict": "SURVIVED",
+      "changed_since_original": true
+    },
+    {
+      "id": "A4",
+      "example": "agent_api",
+      "cap": "Net",
+      "mutation": "drop (agent_fetch)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "    Checking typedcaps v0.1.6 (/home/ubuntu/typedcaps-work/upstream)"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `agent_fetch` uses Net (`ToSocketAddrs`) but does not declare `needs Net`"
+        ]
+      },
+      "verdict": "CAUGHT-BOTH",
+      "original_verdict": "CAUGHT-COMPILE",
+      "changed_since_original": true
+    },
+    {
+      "id": "A5",
+      "example": "agent_api",
+      "cap": "Net",
+      "mutation": "unwrap needs! block (agent_fetch)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0061]: this function takes 1 argument but 2 arguments were supplied"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `agent_fetch` uses Net (`ToSocketAddrs`) but does not declare `needs Net`"
+        ]
+      },
+      "verdict": "CAUGHT-BOTH",
+      "original_verdict": "SURVIVED",
+      "changed_since_original": true
+    },
+    {
+      "id": "A6",
+      "example": "agent_api",
+      "cap": "Exec",
+      "mutation": "swap Exec -> Net (agent_run)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0308]: mismatched types"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `agent_run` declares `needs Net` but never exercises Net (no direct use, no callee requires it) \u2014 declaration is illustrative until a real body or call site lands",
+          "fn `agent_run` uses Exec (`std::process`) but does not declare `needs Exec`"
+        ]
+      },
+      "verdict": "CAUGHT-BOTH",
+      "original_verdict": "SURVIVED",
+      "changed_since_original": true
+    },
+    {
+      "id": "A7",
+      "example": "agent_api",
+      "cap": "Exec",
+      "mutation": "drop (agent_run)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "    Checking typedcaps v0.1.6 (/home/ubuntu/typedcaps-work/upstream)"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `agent_run` uses Exec (`std::process`) but does not declare `needs Exec`"
+        ]
+      },
+      "verdict": "CAUGHT-BOTH",
+      "original_verdict": "CAUGHT-COMPILE",
+      "changed_since_original": true
+    },
+    {
+      "id": "A8",
+      "example": "agent_api",
+      "cap": "Exec",
+      "mutation": "unwrap needs! block (agent_run)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0061]: this function takes 1 argument but 2 arguments were supplied"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `agent_run` uses Exec (`std::process`) but does not declare `needs Exec`"
+        ]
+      },
+      "verdict": "CAUGHT-BOTH",
+      "original_verdict": "SURVIVED",
+      "changed_since_original": true
+    },
+    {
+      "id": "A9",
+      "example": "agent_api",
+      "cap": "Fs",
+      "mutation": "swap Fs -> Clock (agent_delete)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0425]: cannot find type `Clock` in this scope"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `agent_delete` declares `needs Clock` but never exercises Clock (no direct use, no callee requires it) \u2014 declaration is illustrative until a real body or call site lands",
+          "fn `agent_delete` uses Fs (`fs::remove`) but does not declare `needs Fs`",
+          "fn `main` transitively needs Clock via `agent_delete` but does not declare `needs Clock`"
+        ]
+      },
+      "verdict": "CAUGHT-BOTH",
+      "original_verdict": "CAUGHT-BOTH",
+      "changed_since_original": false
+    },
+    {
+      "id": "A10",
+      "example": "agent_api",
+      "cap": "Fs",
+      "mutation": "drop _fs parameter (agent_delete)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0061]: this function takes 2 arguments but 3 arguments were supplied"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `agent_delete` uses Fs (`fs::remove`) but does not declare `needs Fs`"
+        ]
+      },
+      "verdict": "CAUGHT-BOTH",
+      "original_verdict": "CAUGHT-COMPILE",
+      "changed_since_original": true
+    },
+    {
+      "id": "A11",
+      "example": "agent_api",
+      "cap": "Confirm",
+      "mutation": "swap Confirm -> Fs (agent_delete)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0599]: no method named `spend` found for struct `typedcaps::Fs` in the current scope"
+      },
+      "checker_layer": {
+        "caught": false,
+        "new_diagnostics": []
+      },
+      "verdict": "CAUGHT-TYPE",
+      "original_verdict": "CAUGHT-COMPILE",
+      "changed_since_original": false
+    },
+    {
+      "id": "S1",
+      "example": "strict_caps",
+      "cap": "Fs",
+      "mutation": "drop bound (load)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0599]: no method named `cap` found for reference `&C` in the current scope"
+      },
+      "checker_layer": {
+        "caught": false,
+        "new_diagnostics": []
+      },
+      "verdict": "CAUGHT-TYPE",
+      "original_verdict": "CAUGHT-COMPILE",
+      "changed_since_original": false
+    },
+    {
+      "id": "S2",
+      "example": "strict_caps",
+      "cap": "Fs",
+      "mutation": "swap Fs -> Clock (load)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0599]: no method named `read_to_string` found for reference `&typedcaps::strict::Clock<'b>` in the current scope"
+      },
+      "checker_layer": {
+        "caught": false,
+        "new_diagnostics": []
+      },
+      "verdict": "CAUGHT-TYPE",
+      "original_verdict": "CAUGHT-COMPILE",
+      "changed_since_original": false
+    },
+    {
+      "id": "S3",
+      "example": "strict_caps",
+      "cap": "Fs",
+      "mutation": "drop Needs<Fs> bound (report)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0277]: capability not granted: `C` does not provide `typedcaps::strict::Fs<'_>`"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `report` transitively needs Fs via `load` but does not declare `needs Fs`"
+        ]
+      },
+      "verdict": "CAUGHT-BOTH",
+      "original_verdict": "CAUGHT-BOTH",
+      "changed_since_original": false
+    },
+    {
+      "id": "S4",
+      "example": "strict_caps",
+      "cap": "Clock",
+      "mutation": "drop Needs<Clock> bound (report)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0277]: capability not granted: `C` does not provide `typedcaps::strict::Clock<'b>`"
+      },
+      "checker_layer": {
+        "caught": false,
+        "new_diagnostics": []
+      },
+      "verdict": "CAUGHT-TYPE",
+      "original_verdict": "CAUGHT-COMPILE",
+      "changed_since_original": false
+    },
+    {
+      "id": "S5",
+      "example": "strict_caps",
+      "cap": "Env",
+      "mutation": "drop Needs<Env> bound (report)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0277]: capability not granted: `C` does not provide `typedcaps::strict::Env<'b>`"
+      },
+      "checker_layer": {
+        "caught": false,
+        "new_diagnostics": []
+      },
+      "verdict": "CAUGHT-TYPE",
+      "original_verdict": "CAUGHT-COMPILE",
+      "changed_since_original": false
+    },
+    {
+      "id": "S6",
+      "example": "strict_caps",
+      "cap": "Fs",
+      "mutation": "swap Fs -> Host (report)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0425]: cannot find type `Host` in this scope"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `report` transitively needs Fs via `load` but does not declare `needs Fs`",
+          "fn `main` transitively needs Host via `report` but does not declare `needs Host`"
+        ]
+      },
+      "verdict": "CAUGHT-BOTH",
+      "original_verdict": "CAUGHT-BOTH",
+      "changed_since_original": false
+    },
+    {
+      "id": "S7",
+      "example": "strict_caps",
+      "cap": "Fs",
+      "mutation": "drop (load_trimmed strict_needs)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "    Checking typedcaps v0.1.6 (/home/ubuntu/typedcaps-work/upstream)"
+      },
+      "checker_layer": {
+        "caught": false,
+        "new_diagnostics": []
+      },
+      "verdict": "CAUGHT-TYPE",
+      "original_verdict": "CAUGHT-COMPILE",
+      "changed_since_original": false
+    },
+    {
+      "id": "S8",
+      "example": "strict_caps",
+      "cap": "Fs",
+      "mutation": "swap Fs -> Clock (load_trimmed)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0599]: no method named `read_to_string` found for reference `&typedcaps::strict::Clock<'b>` in the current scope"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `load_trimmed` declares `needs Clock` but never exercises Clock (no direct use, no callee requires it) \u2014 declaration is illustrative until a real body or call site lands"
+        ]
+      },
+      "verdict": "CAUGHT-BOTH",
+      "original_verdict": "CAUGHT-COMPILE",
+      "changed_since_original": true
+    },
+    {
+      "id": "S9",
+      "example": "strict_caps",
+      "cap": "Fs",
+      "mutation": "swap Fs -> Clock (load_async)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0599]: no method named `read_to_string` found for reference `&typedcaps::strict::Clock<'b>` in the current scope"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `load_async` declares `needs Clock` but never exercises Clock (no direct use, no callee requires it) \u2014 declaration is illustrative until a real body or call site lands"
+        ]
+      },
+      "verdict": "CAUGHT-BOTH",
+      "original_verdict": "CAUGHT-COMPILE",
+      "changed_since_original": true
+    },
+    {
+      "id": "S10",
+      "example": "strict_caps",
+      "cap": "Fs",
+      "mutation": "drop .grant_fs (main)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0277]: capability not granted: `Caps<'_, NoCap, typedcaps::strict::Clock<'_>, NoCap, NoCap, typedcaps::strict::Env<'_>>` does not pro"
+      },
+      "checker_layer": {
+        "caught": false,
+        "new_diagnostics": []
+      },
+      "verdict": "CAUGHT-TYPE",
+      "original_verdict": "CAUGHT-COMPILE",
+      "changed_since_original": false
+    },
+    {
+      "id": "S11",
+      "example": "strict_caps",
+      "cap": "Clock",
+      "mutation": "drop .grant_clock (main)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0277]: capability not granted: `Caps<'_, typedcaps::strict::Fs<'_>, NoCap, NoCap, NoCap, typedcaps::strict::Env<'_>>` does not provid"
+      },
+      "checker_layer": {
+        "caught": false,
+        "new_diagnostics": []
+      },
+      "verdict": "CAUGHT-TYPE",
+      "original_verdict": "CAUGHT-COMPILE",
+      "changed_since_original": false
+    },
+    {
+      "id": "S12",
+      "example": "strict_caps",
+      "cap": "Env",
+      "mutation": "drop .grant_env (main)",
+      "kind": "cap-mutant",
+      "type_layer": {
+        "caught": true,
+        "detail": "error[E0277]: capability not granted: `Caps<'_, typedcaps::strict::Fs<'_>, typedcaps::strict::Clock<'_>>` does not provide `typedcaps::stric"
+      },
+      "checker_layer": {
+        "caught": false,
+        "new_diagnostics": []
+      },
+      "verdict": "CAUGHT-TYPE",
+      "original_verdict": "CAUGHT-COMPILE",
+      "changed_since_original": false
+    },
+    {
+      "id": "S13",
+      "example": "strict_caps",
+      "cap": "Fs",
+      "mutation": "alias probe: reexport::fs::read_to_string",
+      "kind": "probe",
+      "type_layer": {
+        "caught": false,
+        "detail": "accepts"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `alias_probe` uses Fs (`fs::read`) but does not declare `needs Fs`"
+        ]
+      },
+      "verdict": "PROBE-RESOLVED",
+      "original_verdict": "CHECKER-RESOLVES-ALIAS",
+      "changed_since_original": false,
+      "probe": "alias",
+      "resolution": "checker resolves the indirection"
+    },
+    {
+      "id": "S14",
+      "example": "strict_caps",
+      "cap": "Fs",
+      "mutation": "macro probe: read_it! macro body",
+      "kind": "probe",
+      "type_layer": {
+        "caught": false,
+        "detail": "accepts"
+      },
+      "checker_layer": {
+        "caught": true,
+        "new_diagnostics": [
+          "fn `macro_probe` transitively needs Fs via `read_it!` but does not declare `needs Fs`"
+        ]
+      },
+      "verdict": "PROBE-RESOLVED",
+      "original_verdict": "CHECKER-RESOLVES-MACRO",
+      "changed_since_original": false,
+      "probe": "macro",
+      "resolution": "checker resolves the indirection"
+    }
+  ],
+  "summary": {
+    "total": 25,
+    "caught_by_type_layer": 23,
+    "caught_by_checker_layer": 14,
+    "caught_by_both": 14,
+    "caught_by_type_alone": 9,
+    "caught_by_checker_alone": 0,
+    "survived": 0,
+    "survivor_ids": [],
+    "probes": {
+      "S13": {
+        "probe": "alias",
+        "resolution": "checker resolves the indirection"
+      },
+      "S14": {
+        "probe": "macro",
+        "resolution": "checker resolves the indirection"
+      }
+    },
+    "negative_control": "count.rs declares no caps: 0 mutants generated; its baseline checker run flags main's Env use, recorded under baselines"
+  },
+  "comparison": {
+    "changed_since_original": [
+      {
+        "id": "A3",
+        "from": "SURVIVED",
+        "to": "CAUGHT-BOTH"
+      },
+      {
+        "id": "A4",
+        "from": "CAUGHT-COMPILE",
+        "to": "CAUGHT-BOTH"
+      },
+      {
+        "id": "A5",
+        "from": "SURVIVED",
+        "to": "CAUGHT-BOTH"
+      },
+      {
+        "id": "A6",
+        "from": "SURVIVED",
+        "to": "CAUGHT-BOTH"
+      },
+      {
+        "id": "A7",
+        "from": "CAUGHT-COMPILE",
+        "to": "CAUGHT-BOTH"
+      },
+      {
+        "id": "A8",
+        "from": "SURVIVED",
+        "to": "CAUGHT-BOTH"
+      },
+      {
+        "id": "A10",
+        "from": "CAUGHT-COMPILE",
+        "to": "CAUGHT-BOTH"
+      },
+      {
+        "id": "S8",
+        "from": "CAUGHT-COMPILE",
+        "to": "CAUGHT-BOTH"
+      },
+      {
+        "id": "S9",
+        "from": "CAUGHT-COMPILE",
+        "to": "CAUGHT-BOTH"
+      }
+    ]
+  }
+}
