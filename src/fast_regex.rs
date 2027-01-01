@@ -2360,6 +2360,7 @@ fn assert_ok_at(a: Assert, hay: &[u8], pos: usize) -> bool {
 }
 
 /// Length of the class run at `pos`, capped at `cap` bytes.
+#[inline(always)]
 fn plan_run_len(
     digit: bool,
     class: &Class,
@@ -4091,6 +4092,7 @@ impl Regex {
 
     /// Anchored attempt at a candidate where `self.prefix` is
     /// already verified: skip re-checking it in the plan.
+    #[inline(always)]
     fn run_anchored_prefixed(
         &self,
         hay: &[u8],
@@ -4112,7 +4114,7 @@ impl Regex {
                 } => (suffix, *lit_len),
             };
             let at = start + self.prefix.len();
-            if !hay[at.min(hay.len())..].starts_with(suffix) {
+            if !suffix.is_empty() && !hay[at.min(hay.len())..].starts_with(suffix) {
                 return None;
             }
             let pos = start + lit_len;

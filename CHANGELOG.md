@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Round 21 full benchmark matrix (2027-01-01): every
+  operation re-raced vs memchr/aho-corasick/regex/fancy-regex/
+  serde_json/csv/httparse/globset/foldhash/bincode/walkdir/
+  ignore/ripgrep/JS; prefix-tail regex inlining fix
+  (`status=\d+` 35.2 -> 2.61ms native, now beats regex
+  crate); `copy_stream` stack buffer. Losses kept public
+  in COMPETITOR_MATRIX.md round 21. Unreleased.
 - `fast::Regex` compile cost (round 20): unanchored
   prefix-tail (`status=\d+`, `INFO(?!...)`), alternation
   (`ERROR|WARN|FATAL`), and exact-literal patterns no longer

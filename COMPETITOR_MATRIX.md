@@ -786,3 +786,73 @@ POSIX), Unicode classes, unbounded lookbehind,
 backrefs inside lookaround. README refreshed (it still
 said v0.1.2/MSRV 1.70 and never mentioned the regex
 engine, `search`, or `tgrep`).
+
+## Round 21 (2027-01-01): full matrix re-run, prefix-tail inline fix
+
+Every operation re-raced fresh on current main (contended shared
+VM, AMD EPYC, 4 vCPU visible, rustc 1.100.1; min/med ms,
+interleaved, identical outputs asserted). New harness:
+`bench/src/bin/bench_matrix.rs` (bench crate only; library stays
+zero-dependency) racing memchr/memmem, aho-corasick, regex,
+serde_json, csv, httparse, globset, foldhash, rustc-hash,
+bincode, walkdir, ignore. Plus bench_fancy/lookahead/lookbehind/
+backref/tier01 vs fancy-regex, `scripts/rg_matrix.py` tgrep vs
+ripgrep 14.1.0, and Node JS RegExp steady-state (warmup dropped,
+never cold). Blood not installed on this VM; round 1-3 Blood
+numbers stand. Phone/Razr re-race owed.
+
+Headline fix: prefix-tail regex (`status=\d+`, `worker-\d+`,
+`user=\w+`, `ms=\d+`) measured 34-38ms native vs regex crate
+7-12ms — a real loss the phone races had masked. Root cause:
+per-candidate tail resolution was not inlining into the literal
+span scan closure (~285ns/candidate). `#[inline(always)]` on
+`run_anchored_prefixed`/`plan_run_len` plus skipping the empty
+suffix check: status 35.2 -> 2.61ms, worker 34.0 -> 2.82,
+user 35.6 -> 4.58, ms 37.8 -> 2.9. All now beat the regex
+crate (7.40/7.62/11.38) and fancy-regex. `copy_stream` no
+longer heap-allocates its buffer (32KiB stack).
+
+Matrix (10MB log, 120,981 lines; min ms ours/alt):
+WIN: count_substrings vs aho 1.16/2.72; count_prefix_digits
+3.95/7.24; regex 13 of 14 patterns vs regex crate (worker,
+status, user, alt, ms, date, ERROR|WARN|FATAL, .*ERROR.*,
+[A-Z]{4,}, \bERROR\b, (\w+)=(\d+), [A-Z]+|[a-z]+, \d+);
+find_substring absent 0.24/0.33; fast_hash vs fx 0.53/1.16,
+vs SipHash 0.52/3.99, tie foldhash large 0.50/0.51;
+write_item_json 5.51/32.75, parse_item_id 1.30/5.73 vs
+serde_json; csv_sum 5.65/19.40; http head 8.20/15.64 vs
+httparse; glob 2.08/8.03 vs globset; uvarint 0.59/1.30 vs
+bincode; walk 23.06/31.40 vs walkdir, par 12.44/20.18 vs
+ignore.
+TIE: memchr absent, count_byte/count_lines vs memchr iter
+(0.41/0.40), count_substring vs memmem (0.35/0.37).
+LOSS (kept public): absent-literal regex `zzqqx\d+`
+0.95/0.33 vs regex crate (span kernel ~11GB/s vs Teddy-class
+absent scan; count_substring same pattern 0.29ms, so the gap
+is the span path); fast_hash 100k small keys 0.33/0.27 vs
+foldhash; write_json_string 7.94/5.79 vs serde_json (short
+escape-dense strings; SWAR re-entry measured worse, reverted);
+copy_stream 0.66/0.35 vs io::copy (std slice->Vec
+specialization; generic copy cannot match on stable);
+count_substring parallel on 10MB loses to sequential memmem
+under contention (thread spawn not amortized at this size).
+
+fancy-regex: lookahead 11W/1T, lookbehind 14W + 1 fancy
+error, backref 11W + 2 fancy errors, tier01 6W + 1 error.
+General set losses only status=\d+/user=\w+/zzqqx pre-fix;
+post-fix status/user win (above), zzqqx loss stands.
+
+tgrep vs ripgrep 14.1.0, 28 cases identical output:
+25 wins, 3 losses (many-small tree -n 0.87x, binary lines
+msg 0.46x, regex tree many 0.81x). Literal count 50MB
+9.1/30.0, case-insensitive 22.5/989.2.
+
+JS RegExp steady-state (Node, similar 10MB log, counts differ
+by dataset so indicative): alternation 6.26, worker 11.67,
+status 8.36, lookahead 8.92, lookbehind 33.17, backref
+117.93 min ms — native typedcaps wins all six shapes;
+WASM/phone verdicts unchanged from round 20 (3W/3L Razr
+Chrome) until re-raced on device.
+
+Tests: 54 unit + 16 checker + 3 + 6 strict + 7 integration
+passed. Publish held; this round is unreleased.

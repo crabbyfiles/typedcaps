@@ -3730,7 +3730,7 @@ pub fn copy_stream<R: std::io::Read, W: std::io::Write>(
     mut reader: R,
     mut writer: W,
 ) -> std::io::Result<u64> {
-    let mut buf = vec![0u8; 256 << 10];
+    let mut buf = [0u8; 32 << 10];
     let mut total = 0u64;
     loop {
         let read = reader.read(&mut buf)?;
